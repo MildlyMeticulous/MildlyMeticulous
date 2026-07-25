@@ -4,7 +4,7 @@ I find bugs in other people's code and send the fixes upstream.
 
 **[ai-tells](https://github.com/MildlyMeticulous/ai-tells)** finds the marks a language model leaves in shipped text: curly quotes pasted into source, generated phrasing in interface strings. Matches are weighted by where they land, so a stray dash in an identifier counts for more than the same dash in a README. Baselined against six repositories pinned to their last commit before June 2020, where it scores 0.16 against 4.5 to 27 for text known to be generated. Node, no dependencies, MIT.
 
-**[shortlist](https://github.com/MildlyMeticulous/shortlist)** browses the Claude Code plugin catalogue from inside Claude Code. 2,269 upstream entries filtered to 1,652 on licence, archive status and staleness, grouped into 21 categories, with every exclusion and its reason recorded.
+**[shortlist](https://github.com/MildlyMeticulous/shortlist)** browses the Claude Code plugin catalogue from inside Claude Code. 2,269 upstream entries filtered to 1,652 on licence, archive status and staleness, grouped into 25 categories, with every exclusion and its reason recorded.
 
 ### Upstream
 
