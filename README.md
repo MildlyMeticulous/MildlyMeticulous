@@ -1,54 +1,46 @@
-### Hey — I build small, local-first developer tools.
+I read other people's code and send fixes back. Mostly small, local-first tools when I
+build my own.
 
-Things that run in your browser or on your machine. No servers, no accounts,
-no telemetry, nothing to sign up for. Usually one HTML file and one JS file,
-so you can read the whole thing before you trust it.
+### ai-tells
 
----
+[**ai-tells**](https://github.com/MildlyMeticulous/ai-tells) finds the marks a language
+model leaves in text that ships: dashes and emoji in identifiers and test names, curly
+quotes pasted into source, generated phrasing in UI strings and docs.
 
-#### Claude Code tooling
+Every rule is weighted by where the hit lands, because a dash inside an identifier means
+something very different from the same character in a README. It is checked against six
+repositories pinned to their last commit before June 2020, which cannot contain model
+output. Mean density there is 0.16 with two false positives in total, against 4.5 to 27
+for text known to be generated.
 
-Three tools over the same data — your `~/.claude/projects` session logs — each
-answering a different question.
+Node, no dependencies, MIT.
 
-| | | |
-|---|---|---|
-| **[agent-wrapped](https://github.com/MildlyMeticulous/agent-wrapped)** | *How much have I actually used this?* | [try it](https://mildlymeticulous.github.io/agent-wrapped/) |
-| **[agent-recall](https://github.com/MildlyMeticulous/agent-recall)** | *Where did I solve this before?* | [try it](https://mildlymeticulous.github.io/agent-recall/) |
-| **[agent-digest](https://github.com/MildlyMeticulous/agent-digest)** | *What did I ship this week?* | [try it](https://mildlymeticulous.github.io/agent-digest/) |
+### Fixes sent upstream
 
-Wrapped gives you a shareable stats card — hours, tokens, estimated API cost,
-the tools you lean on. Recall is full-text search across every session you've
-ever run. Digest turns the same logs into a dated work log you can paste into
-a standup or an invoice.
+| project | what was wrong |
+|---|---|
+| [npm/ini #310](https://github.com/npm/ini/pull/310) | `stringify` quotes a key containing `=`, `parse` splits inside the quotes, so the round trip corrupts key and value |
+| [croniter #248](https://github.com/pallets-eco/croniter/pull/248) | the day-of-month/day-of-week union raised when only one side was satisfiable, so `0 0 31 2 0` failed instead of returning Sundays in February |
+| [human-interval #49](https://github.com/agenda/human-interval/pull/49) | `humanInterval('an hour')` returned 0, and schedulers read 0 as "run again now" |
+| [humanize #358](https://github.com/python-humanize/humanize/pull/358) | `ordinal(-1)` returned `-1th`, because Python's `%` is not sign-symmetric |
+| [claude-usage #163](https://github.com/phuryn/claude-usage/pull/163) | 1-hour-TTL cache writes bill at 2x input, not 1.25x, understating reported cost by about 10% |
+| [BrogueCE #871](https://github.com/tmewett/BrogueCE/pull/871) | cells discovered while never visible keep `rememberedTerrain` as `NOTHING`, which describes as "a chilly void" |
+| [prismarine-nbt #190](https://github.com/PrismarineJS/prismarine-nbt/issues/190) | `long` is `[high, low]` in two formats and a `BigInt` in the third, so `equal()` reports any two Bedrock longs as equal |
+| [ndjson #6](https://github.com/ndjson/ndjson.js/issues/6) | a line containing the literal `null` ends the stream, silently dropping every record after it |
+| [vscode-claude-status #44](https://github.com/long-910/vscode-claude-status/issues/44) | one cache rate applied to an aggregate that mixes two rates |
 
----
+### How I work
 
-#### How I work
+Property tests and differential tests find bugs. Reading hopefully does not. Every one
+above came from running the code against an invariant, a brute-force reference, or a
+second implementation, rather than from staring at it.
 
-**Verify against real data, not fixtures.** Each tool ships a `verify.mjs` that
-runs the *shipped* source verbatim in a Node VM against a real 425-file corpus.
-It has caught things I'd otherwise have released: a log line containing the
-literal `null` silently truncating a file mid-read, and non-Anthropic models
-being priced at Anthropic rates.
+Baselines beat intuition. `ai-tells` is measured against code that predates the thing it
+detects, so its false positive rate is a number rather than a feeling.
 
-**Measure before claiming.** "Active hours" used to mean first-to-last session
-span, which quietly billed lunch breaks as work — 223 hours where the honest
-number was 100. Now it sums only the gaps under five minutes.
+I check closed issues before filing. A real bug in `bytes.js`, where an unrecognised unit
+is silently read as bytes, went unreported because it was already closed as #31.
 
-**Say what's estimated.** If you're on a Pro or Max subscription you aren't
-billed per token, so the cost figure is labelled as what the usage *would* have
-cost on the API. It's not a bill and doesn't pretend to be.
-
----
-
-#### Elsewhere
-
-I read other people's code too, and send fixes back when I find something real:
-
-- **[BrogueCE #871](https://github.com/tmewett/BrogueCE/pull/871)** — cells revealed by
-  telepathy were described as "a chilly void"; cell memory was only ever stored
-  on the visible→hidden transition, which those cells never make.
-- **[claude-usage #163](https://github.com/phuryn/claude-usage/pull/163)** — 1-hour-TTL cache
-  writes bill at 2× input, not 1.25×, and 78% of cache writes turn out to be
-  1-hour. Reported cost was low by ~9.6%.
+When a maintainer says I am wrong I go and check, and say so plainly if they are right.
+The Brogue patch above started with a cause I had got wrong, and the description carries
+the correction.
