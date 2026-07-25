@@ -10,8 +10,8 @@ I find bugs in other people's code and send the fixes upstream.
 
 |  |  |
 | --- | --- |
-| [bun #35606](https://github.com/oven-sh/bun/issues/35606) | `Buffer.byteLength` undercounts unpaired surrogates, so `Content-Length` goes out short and HTTP bodies truncate |
-| [bun #35610](https://github.com/oven-sh/bun/issues/35610) | `path.win32` skips the drive and reserved-device guards Node applies |
+| [bun #35606](https://github.com/oven-sh/bun/issues/35606) | `Buffer.byteLength` undercounts unpaired surrogates, so `Content-Length` goes out short and HTTP bodies truncate. Confirmed, and already fixed on main by [#32784](https://github.com/oven-sh/bun/pull/32784) before I filed |
+| [bun #35610](https://github.com/oven-sh/bun/issues/35610) | `path.win32` skips the drive and reserved-device guards Node applies. Confirmed on 1.4.0; a fix was already in flight in [#35423](https://github.com/oven-sh/bun/pull/35423) |
 | [picomatch #187](https://github.com/micromatch/picomatch/issues/187) | `[!abc]` compiles to a class *containing* `!`, matching the characters it should exclude |
 | [iarna-toml #63](https://github.com/iarna/iarna-toml/pull/63) | `BigInt.asIntN` wraps instead of erroring, so out-of-range integers parse to the wrong value and write back wrong |
 | [ini #310](https://github.com/npm/ini/pull/310) | `stringify` quotes a key containing `=`, then `parse` splits inside those quotes |
